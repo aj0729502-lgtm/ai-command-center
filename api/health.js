@@ -1,0 +1,1 @@
+module.exports = (req,res) => { res.setHeader("Cache-Control","no-store"); res.status(200).json({status:"ok",app:"AI Command Center",version:"0.4.0",aiConfigured:Boolean(process.env.GEMINI_API_KEY&&process.env.AGENT_ACCESS_TOKEN),integrations:"pending"}); };
