@@ -19,7 +19,7 @@ export default async function handler(req,res){
   const prompt=buildPrompt(req.body||{});
   if(!prompt)return res.status(400).json({error:"invalid_prompt",message:"Enter a topic or prompt."});
   try{
-    const model="gemini-3.5-flash-lite";
+    const model=process.env.GEMINI_MODEL||"gemini-2.5-flash-lite";
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":gemini},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:1400}})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)return res.status(response.status===429?429:502).json({error:"gemini_request_failed",message:data.error?.message||"Gemini could not complete this request."});
