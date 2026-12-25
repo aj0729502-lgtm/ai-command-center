@@ -14,11 +14,13 @@ module.exports=async function(req,res){
   if(!verify.ok)return res.status(401).json({error:"Your session has expired. Please sign in again."});
   const user=await verify.json();if(!user?.id)return res.status(401).json({error:"Please sign in to continue."});
   const prompt=String(req.body?.prompt||"").trim();
+  const webResearch=req.body?.webResearch===true;
   if(!prompt||prompt.length>8000)return res.status(400).json({error:"Please enter a task (maximum 8,000 characters)."});
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:"You are AI Command Center, a professional marketing operations copilot. Create practical campaign strategies, platform-specific social content, SEO drafts, scripts, calendars and workflow plans. Never claim you published, connected, scheduled or accessed analytics unless verified. Prepare drafts only; never ask users to paste passwords or API secrets. Do not invent brand facts, customer data or metrics. Be clear, concise and actionable."}]},contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.65,maxOutputTokens:1800}}),signal:AbortSignal.timeout(45000)});
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:"You are AI Command Center, a professional marketing operations copilot. Create practical campaign strategies, platform-specific social content, SEO drafts, scripts, calendars and workflow plans. Never claim you published, connected, scheduled or accessed analytics unless verified. Prepare drafts only; never ask users to paste passwords or API secrets. Do not invent brand facts, customer data or metrics. Be clear, concise and actionable."}]},contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.65,maxOutputTokens:1800},...(webResearch?{tools:[{google_search:{}}]}:{})}),signal:AbortSignal.timeout(45000)});
   const data=await r.json();if(!r.ok)return res.status(502).json({error:data?.error?.message||"AI provider request failed."});
   const output=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||"").join("\n");
   if(!output)return res.status(502).json({error:"The AI returned an empty response. Please retry."});
-  return res.status(200).json({text:output,model:"gemini-2.5-flash"});
+  const grounding=(data.candidates||[]).flatMap(c=>c.groundingMetadata?.groundingChunks||[]).map(x=>x.web).filter(x=>x?.uri).map(x=>({title:x.title||x.uri,url:x.uri}));
+  return res.status(200).json({text:output,model:"gemini-2.5-flash",sources:grounding});
  }catch(e){return res.status(502).json({error:"AI service is temporarily unavailable. Please retry shortly."});}
 };
