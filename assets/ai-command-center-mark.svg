@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="AI Command Center">
+<defs><linearGradient id="g" x1="10" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#8c79ff"/><stop offset=".52" stop-color="#5c43ed"/><stop offset="1" stop-color="#20cbb6"/></linearGradient><linearGradient id="h" x1="30" y1="18" x2="96" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e5ff"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="30" fill="#101a35"/>
+<rect x="10" y="10" width="108" height="108" rx="25" fill="url(#g)" opacity=".22"/>
+<path d="M64 19 75 48 104 59 75 70 64 99 53 70 24 59 53 48 64 19Z" fill="url(#h)"/>
+<circle cx="64" cy="59" r="10" fill="#5c43ed"/>
+<path d="M91 88h15M98.5 80.5v15" stroke="#5ee6d0" stroke-width="5" stroke-linecap="round"/>
+<circle cx="33" cy="91" r="5" fill="#5ee6d0"/>
+</svg>
