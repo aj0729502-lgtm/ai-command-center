@@ -93,7 +93,7 @@ input,textarea,select{background:#fff;color:#261b38;border:1px solid #e4dceb;bor
 @media(max-width:480px){.brand small{display:none}.user-label{display:none}.settings-hero{align-items:flex-start}.settings-orbit{width:70px;height:70px;min-width:70px}.settings-orbit span{font-size:26px}.settings-actions{display:grid}.settings-action{width:100%}.settings-card-head{align-items:flex-start}.settings-state{font-size:10px}}
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-#cloudAuth{margin:14px 30px 0;padding:14px 18px;background:#fff;border:1px solid #e5e5f3;border-radius:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#workspaceNotice{margin:14px 30px 0;padding:12px 18px;background:#f2efff;border:1px solid #ded6ff;border-radius:14px;color:#4931a4;font-size:13px;font-weight:600}
 #cloudAuth input{padding:10px;border:1px solid #d8d8eb;border-radius:9px;min-width:180px}
 #cloudAuth button{padding:10px 14px;border:0;border-radius:9px;background:#5b2df4;color:#fff;font-weight:700}
 #cloudStatus{font-size:12px;color:#646b8b}
@@ -130,7 +130,7 @@ input,textarea,select{background:#fff;color:#261b38;border:1px solid #e4dceb;bor
 @media(max-width:1050px){.appbar{height:auto;min-height:74px;flex-wrap:wrap;padding:12px 16px}.topnav{order:3;flex-basis:100%;overflow-x:auto}.user-tools{margin-left:auto}}
 @media(max-width:700px){.hero-copy{margin:0 auto;width:90%;padding:30px 0}.hero-woman{opacity:.28;left:-8%;height:270px}.hero-bot{opacity:.5;right:-7%;width:170px}.hero-social{right:7%;top:15px}.legacy-hero{min-height:360px}.feature-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<div id="cloudAuth"><b>☁️ Cloud workspace</b><input id="cloudEmail" type="email" placeholder="Email"><input id="cloudPassword" type="password" placeholder="Password"><button onclick="cloudSignUp()">Create account</button><button onclick="cloudSignIn()">Sign in</button><button onclick="cloudSignOut()">Sign out</button><span id="cloudStatus">Cloud sync: sign in to enable secure database storage.</span></div>
+<div id="workspaceNotice" role="status">Your dashboard is ready — no account or sign-up is required. Your projects and drafts are saved in this browser.</div>
 <script>
 const cloudDb=window.supabase?.createClient("https://lglteylezgylfkxywyhb.supabase.co","sb_publishable_Fy2fVOdgN4jyIu4FvEWfEg_HieSzHIn");
 function cloudMsg(t){const e=document.getElementById('cloudStatus');if(e)e.textContent=t}
