@@ -57,4 +57,31 @@ document.getElementById('saveDraft').onclick=async()=>{const copy=document.getEl
 document.getElementById('queuePost').onclick=async()=>{const caption=document.getElementById('pubCaption').value.trim();if(!caption)return alert('Add a caption first.');const platform=document.getElementById('pubPlatform').value,time=document.getElementById('pubTime').value;if(sb&&user){if(!time||new Date(time)<=new Date())return alert('Choose a future date and time.');const {data,error}=await sb.from('publishing_queue').insert({provider:platform,payload:{caption},scheduled_for:new Date(time).toISOString(),status:'queued'}).select('id,provider,payload,scheduled_for,status').single();if(error)return alert('Cloud queue save failed: '+error.message);queue.unshift({id:data.id,platform,caption,time:data.scheduled_for,cloud:true});}else queue.unshift({platform,caption,time});saveQueue();document.getElementById('pubCaption').value='';alert(sb&&user?'Schedule saved to your private cloud queue. It will not publish until platform integration and scheduler are enabled.':'Saved locally in demo mode. Nothing was published.');};
 document.getElementById('saveCampaign').onclick=async()=>{const title=document.getElementById('adTitle').value.trim();if(!title)return alert('Add a campaign title.');const item={title,budget:document.getElementById('adBudget').value||'Budget not set',objective:document.getElementById('adObjective').value,audience:document.getElementById('adAudience').value,status:'draft'};if(sb&&user){const {data,error}=await sb.from('campaign_proposals').insert({title:item.title,budget:item.budget,objective:item.objective,target_audience:item.audience,status:'draft'}).select('id,title,budget,objective,target_audience,status').single();if(error)return alert('Cloud save failed: '+error.message);campaigns.unshift({id:data.id,title:data.title,budget:data.budget,objective:data.objective,audience:data.target_audience,status:data.status,cloud:true});}else campaigns.unshift(item);window.SAC.setCampaigns(campaigns);alert(sb&&user?'Campaign proposal saved to your private cloud workspace. No ad was created and no money was spent.':'Saved in demo mode on this browser only.');};updateAuthUI();if(user)await loadCloud();
 })();
-</script></body></html>
+</script>
+<style>
+#sacFixFab{position:fixed;right:22px;bottom:22px;z-index:30;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(120deg,#7968ef,#35bcae);color:white;font-weight:750;box-shadow:0 12px 35px #0008}
+#sacFixPanel{position:fixed;right:22px;bottom:82px;z-index:31;width:min(420px,calc(100vw - 28px));background:#131e30;border:1px solid #34435b;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b;display:none;color:#f3f6fc}
+#sacFixPanel h3{margin:0 0 6px}#sacFixPanel p{color:#9aa9c0;font-size:12px}#sacFixPanel textarea{width:100%;min-height:125px;background:#0b1322;color:white;border:1px solid #34435b;border-radius:10px;padding:12px;resize:vertical}
+#sacFixPanel .fixrow{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}#sacFixStatus{font-size:12px;color:#b9c6d9;min-height:20px}
+</style>
+<button id="sacFixFab" type="button">✦ Report a problem</button>
+<section id="sacFixPanel" aria-label="AI Fix Agent problem report">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>AI Fix Agent</h3><button id="sacFixClose" class="btn small" type="button">Close</button></div>
+<p>Report a bug or feature issue. Your report is saved privately to your Social AI Center account.</p>
+<textarea id="sacFixDescription" maxlength="4000" placeholder="Describe what went wrong, what you expected, and steps to reproduce it…"></textarea>
+<div class="fixrow"><button id="sacFixSend" class="btn primary" type="button">Send problem report</button><span id="sacFixStatus"></span></div>
+<p style="margin-bottom:0">Never include passwords, API keys or private customer data.</p></section>
+<script>
+(()=>{const panel=document.getElementById('sacFixPanel'),status=document.getElementById('sacFixStatus'),send=document.getElementById('sacFixSend');
+document.getElementById('sacFixFab').onclick=()=>panel.style.display='block';
+document.getElementById('sacFixClose').onclick=()=>panel.style.display='none';
+send.onclick=async()=>{const description=document.getElementById('sacFixDescription').value.trim();if(description.length<12){status.textContent='Please describe the problem (at least 12 characters).';return;}
+send.disabled=true;send.textContent='Sending…';status.textContent='Saving securely…';
+try{const c=await fetch('/api/social-ai/config',{cache:'no-store'}).then(r=>r.ok?r.json():null);if(!c?.supabaseUrl||!c?.publishableKey||!window.supabase?.createClient)throw new Error('Account service is unavailable.');
+const sb=window.supabase.createClient(c.supabaseUrl,c.publishableKey),session=(await sb.auth.getSession()).data.session;if(!session)throw new Error('Please sign in first.');
+const r=await fetch('/api/social-ai/report-issue',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({description,page:location.href,userAgent:navigator.userAgent})});const j=await r.json();if(!r.ok)throw new Error(j.message||'Report failed.');
+status.textContent='Report saved to your account.';document.getElementById('sacFixDescription').value='';
+}catch(e){status.textContent=e.message;}finally{send.disabled=false;send.textContent='Send problem report';}};
+})();
+</script>
+</body></html>
