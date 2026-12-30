@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+
+Sitemap: https://lumina-360-aj0729502-3208.vercel.app/sitemap.xml
