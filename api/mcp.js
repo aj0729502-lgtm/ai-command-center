@@ -8,6 +8,11 @@ const tools = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
+    name: "lumina360_live_status",
+    description: "Check the public Lumina 360 website health endpoint and report service configuration booleans. Does not expose secrets or private account data.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false }
+  },
+  {
     name: "lumina360_campaign_brief",
     description: "Create a practical campaign brief template for a user's brand. This is a planning aid only; it does not publish content, connect accounts, or access private data.",
     inputSchema: {
@@ -71,6 +76,27 @@ module.exports = async function handler(req, res) {
       "\nWorkspace: " + APP_URL +
       "\nThe current public companion supports product information and campaign planning. Account-specific features require signing in on the website. Camera sharing, private owner dashboard data, passwords, API keys, publishing actions and billing are never exposed through this public endpoint."
     ));
+  }
+  if (name === "lumina360_live_status") {
+    try {
+      const response = await fetch(SITE_URL + "api/health", { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return reply(res, id, textResult("Lumina 360 health endpoint returned HTTP " + response.status + ". Website deployment may need investigation."));
+      const health = await response.json();
+      const status = {
+        websiteApi: health.status === "ok" ? "healthy" : "unknown",
+        app: health.app || "Lumina 360",
+        version: health.version || "unknown",
+        aiConfigured: health.aiConfigured === true,
+        accountSystemConfigured: health.accountSystem === true,
+        integrations: health.integrations || "unknown"
+      };
+      return reply(res, id, {
+        ...textResult("LIVE LUMINA 360 STATUS\n" + JSON.stringify(status, null, 2) + "\nThis check confirms configuration flags only. It does not test sign-in, password email delivery, Gemini responses, camera sharing, publishing or other end-to-end user flows."),
+        structuredContent: status
+      });
+    } catch (error) {
+      return reply(res, id, textResult("Could not reach Lumina 360 health endpoint: " + (error?.message || "network error") + ". This is not proof that the website is down; retry the check."));
+    }
   }
   if (name === "lumina360_campaign_brief") {
     const brand = String(args.brand || "").trim();
