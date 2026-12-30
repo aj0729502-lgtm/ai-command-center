@@ -1,4 +1,3 @@
-const crypto=require("node:crypto");
 module.exports=async function(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="POST")return res.status(405).json({error:"Method not allowed"});
