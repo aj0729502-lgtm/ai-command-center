@@ -93,9 +93,11 @@ input,textarea,select{background:#fff;color:#261b38;border:1px solid #e4dceb;bor
 @media(max-width:480px){.brand small{display:none}.user-label{display:none}.settings-hero{align-items:flex-start}.settings-orbit{width:70px;height:70px;min-width:70px}.settings-orbit span{font-size:26px}.settings-actions{display:grid}.settings-action{width:100%}.settings-card-head{align-items:flex-start}.settings-state{font-size:10px}}
 </style></head><body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 const LUMINA_SOCIAL_APPS=[
- {name:'Facebook',mark:'f',color:'#1877F2'},{name:'Instagram',mark:'◎',color:'#D94B91'},{name:'YouTube',mark:'▶',color:'#FF0033'},{name:'TikTok',mark:'♪',color:'#111111'},
- {name:'LinkedIn',mark:'in',color:'#0A66C2'},{name:'X',mark:'𝕏',color:'#111111'},{name:'Pinterest',mark:'P',color:'#BD081C'},{name:'Threads',mark:'@',color:'#262626'},
- {name:'Snapchat',mark:'S',color:'#E7C900'},{name:'WhatsApp',mark:'◉',color:'#20C66B'},{name:'Telegram',mark:'➤',color:'#229ED9'},{name:'Reddit',mark:'●',color:'#FF4500'}
+ {name:'Instagram',icon:'instagram',color:'#C13584'},{name:'Facebook',icon:'facebook',color:'#1877F2'},{name:'YouTube',icon:'youtube',color:'#FF0033'},{name:'TikTok',icon:'tiktok',color:'#111111'},
+ {name:'LinkedIn',icon:'linkedin',color:'#0A66C2'},{name:'X',icon:'x',color:'#111111'},{name:'Pinterest',icon:'pinterest',color:'#BD081C'},{name:'Threads',icon:'threads',color:'#262626'},
+ {name:'Snapchat',icon:'snapchat',color:'#E7C900'},{name:'WhatsApp',icon:'whatsapp',color:'#20C66B'},{name:'Telegram',icon:'telegram',color:'#229ED9'},{name:'Reddit',icon:'reddit',color:'#FF4500'},
+ {name:'Discord',icon:'discord',color:'#5865F2'},{name:'Twitch',icon:'twitch',color:'#9146FF'},{name:'Bluesky',icon:'bluesky',color:'#1185FE'},{name:'WordPress',icon:'wordpress',color:'#21759B'},
+ {name:'Shopify',icon:'shopify',color:'#7AB55C'},{name:'Mastodon',icon:'mastodon',color:'#6364FF'},{name:'Medium',icon:'medium',color:'#111111'},{name:'Tumblr',icon:'tumblr',color:'#36465D'}
 ];
 window.luminaSelectedSocial=(()=>{try{return JSON.parse(localStorage.getItem('lumina360_selected_social')||'[]').filter(x=>LUMINA_SOCIAL_APPS.some(p=>p.name===x))}catch(e){return []}})();
 function luminaUpdateSocialSelection(){
@@ -110,10 +112,11 @@ function luminaSelectAllSocial(){window.luminaSelectedSocial=LUMINA_SOCIAL_APPS.
 function luminaClearSocial(){window.luminaSelectedSocial=[];luminaUpdateSocialSelection()}
 function renderSocialOrbit(){
  const disc=document.getElementById('socialOrbit');if(!disc)return;disc.textContent='';
- const rx=window.innerWidth<600?142:205,ry=window.innerWidth<600?94:132;
- LUMINA_SOCIAL_APPS.forEach((app,i)=>{const angle=(i/LUMINA_SOCIAL_APPS.length)*Math.PI*2-Math.PI/2;const x=Math.cos(angle)*rx,y=Math.sin(angle)*ry;const btn=document.createElement('button');btn.type='button';btn.className='social-orbit-app';btn.dataset.platform=app.name;btn.style.left='calc(50% + '+x.toFixed(1)+'px)';btn.style.top='calc(50% + '+y.toFixed(1)+'px)';btn.style.setProperty('--app-color',app.color);btn.setAttribute('aria-label','Select '+app.name);btn.innerHTML='<span class="social-orbit-mark"></span><span class="social-orbit-name"></span>';btn.querySelector('.social-orbit-mark').textContent=app.mark;btn.querySelector('.social-orbit-name').textContent=app.name;btn.addEventListener('click',()=>luminaToggleSocial(app.name));disc.appendChild(btn)});
+ const rx=window.innerWidth<600?138:205,ry=window.innerWidth<600?96:132;
+ LUMINA_SOCIAL_APPS.forEach((app,i)=>{const angle=(i/LUMINA_SOCIAL_APPS.length)*Math.PI*2-Math.PI/2;const x=Math.cos(angle)*rx,y=Math.sin(angle)*ry;const btn=document.createElement('button');btn.type='button';btn.className='social-orbit-app';btn.dataset.platform=app.name;btn.style.left='calc(50% + '+x.toFixed(1)+'px)';btn.style.top='calc(50% + '+y.toFixed(1)+'px)';btn.style.setProperty('--app-color',app.color);btn.setAttribute('aria-label','Select '+app.name);btn.innerHTML='<span class="social-orbit-content"><img class="social-orbit-mark" loading="lazy" alt="" src="https://cdn.simpleicons.org/'+app.icon+'/'+app.color.replace('#','')+'"><span class="social-orbit-name"></span></span>';btn.querySelector('.social-orbit-name').textContent=app.name;btn.addEventListener('click',()=>luminaToggleSocial(app.name));disc.appendChild(btn)});
  luminaUpdateSocialSelection();
 }
+function luminaToggleOrbitMotion(){const disc=document.getElementById('socialOrbit'),button=document.getElementById('socialOrbitMotion');if(!disc||!button)return;const paused=disc.classList.toggle('orbit-paused');button.textContent=paused?'Resume app orbit':'Pause app orbit';button.setAttribute('aria-pressed',String(paused));}
 function luminaApplySocialSelection(){
  const selected=window.luminaSelectedSocial;if(!selected.length){const msg=document.getElementById('socialOrbitMessage');if(msg)msg.textContent='Select at least one platform first.';return}
  const destination=document.getElementById('destination');if(destination){const wanted=selected.length===1?selected[0]:'Multi-channel draft';if([...destination.options].some(o=>o.value===wanted||o.text===wanted))destination.value=wanted;else destination.value='Multi-channel draft'}
@@ -218,10 +221,10 @@ async function cloudSaveDraft(d){if(!cloudDb)return;const {data}=await cloudDb.a
       </div>
       <div class="cc-trust"><span>✦ Free-first workspace</span><span>◈ Your work stays in your account</span></div>
     </div>
-    <div class="cc-hero-art"><img class="cc-hero-visual" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1000&q=88" alt="Lumina 360 visual"><div class="cc-orbit cc-orbit-one"></div><div class="cc-orbit cc-orbit-two"></div><div class="cc-floating-tag tag-top">✦ AI WORKSPACE</div><div class="cc-floating-tag tag-bottom">PLAN · CREATE · GROW</div></div>
+    <div class="cc-hero-art"><img class="cc-hero-visual" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1100&q=88" alt="Professional portrait of a woman"><div class="cc-orbit cc-orbit-one"></div><div class="cc-orbit cc-orbit-two"></div><div class="cc-floating-tag tag-top">✦ AI WORKSPACE</div><div class="cc-floating-tag tag-bottom">PLAN · CREATE · GROW</div></div>
   </div>
   <section class="social-orbit-panel" aria-labelledby="socialOrbitTitle">
-    <div class="social-orbit-heading"><div><span class="cc-eyebrow">YOUR SOCIAL UNIVERSE</span><h2 id="socialOrbitTitle">Choose your channels</h2><p>Select the social apps you want to create content for. Your choices will flow into Content Studio.</p></div><span class="social-orbit-live">12 platforms · multi-select</span></div>
+    <div class="social-orbit-heading"><div><span class="cc-eyebrow">YOUR DIGITAL UNIVERSE</span><h2 id="socialOrbitTitle">Your apps, around one centre</h2><p>All 20 destinations orbit the Lumina centre. Select the apps you want to prepare content for.</p></div><button type="button" class="social-orbit-live" id="socialOrbitMotion" onclick="luminaToggleOrbitMotion()" aria-pressed="false">Pause app orbit</button></div>
     <div class="social-orbit-layout">
       <div class="social-orbit-stage">
         <div class="social-orbit-disc" id="socialOrbit" aria-label="Social platform selector"></div>
@@ -231,9 +234,18 @@ async function cloudSaveDraft(d){if(!cloudDb)return;const {data}=await cloudDb.a
         <div class="social-orbit-picked"><span class="cc-eyebrow">SELECTED PLATFORMS</span><div id="socialSelectedList" class="social-selected-list">No platforms selected yet.</div></div>
         <div class="social-orbit-actions"><button type="button" onclick="luminaSelectAllSocial()">Select all</button><button type="button" onclick="luminaClearSocial()">Clear</button></div>
         <button type="button" class="social-orbit-apply" onclick="luminaApplySocialSelection()">Use selected channels <span>↗</span></button>
-        <p class="social-orbit-note" id="socialOrbitMessage">Selection is saved on this device. Publishing needs an officially connected account for each platform.</p>
+        <p class="social-orbit-note" id="socialOrbitMessage">Selections save on this device. These are draft destinations; direct publishing stays unavailable until each platform is officially connected.</p>
       </div>
     </div>
+  </section>
+  <section class="women-photo-showcase" aria-label="Women in creativity and work">
+    <div class="women-photo-copy"><span class="cc-eyebrow">LUMINA WOMEN</span><h2>Real women. Real ideas. Real momentum.</h2><p>A welcoming creative space for women building, learning and expressing themselves.</p></div>
+    <div class="women-photo-grid">
+      <figure><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=88" alt="Woman smiling in natural light" loading="lazy"><figcaption>Confidence & everyday life</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=88" alt="Woman portrait in soft daylight" loading="lazy"><figcaption>Ideas & self-expression</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=88" alt="Woman looking toward the camera" loading="lazy"><figcaption>Creativity & ambition</figcaption></figure>
+    </div>
+    <p class="women-photo-credit">Editorial photography from Unsplash. Images are illustrative and do not represent Lumina members.</p>
   </section>
   <div class="cc-section-heading"><div><span class="cc-eyebrow">YOUR WORKSPACE</span><h2>Make room for your next big idea</h2><p>Everything you need, thoughtfully brought together.</p></div><div class="cc-live-note"><i></i> Workspace ready · integrations require setup</div></div>
   <div class="cc-module-grid">
@@ -473,4 +485,33 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgb
 @media(max-width:1050px){.appbar{height:auto!important;min-height:70px;flex-wrap:wrap;padding-top:12px!important;padding-bottom:12px!important}.topnav{order:3;width:100%;overflow-x:auto;padding-bottom:3px}.user-tools{margin-left:auto}}
 @media(max-width:680px){main{padding:18px 14px 42px!important}.appbar{gap:10px!important}.brand b{font-size:16px!important}.user-label{display:none}.topnav{gap:3px!important}.nav-link{padding:9px 10px!important}.cc-hero{min-height:0!important}.cc-hero-copy{padding:26px 20px!important}.cc-hero-art{min-height:210px!important}.cc-module{min-height:0!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style><style id="lumina-real-platforms-and-photography">
+.social-orbit-panel{background:linear-gradient(145deg,#fff 0%,#fcf9ff 100%)!important}
+.social-orbit-stage{height:390px!important;overflow:visible}
+.social-orbit-disc{animation:luminaOrbitSpin 54s linear infinite;transform-origin:50% 50%}
+.social-orbit-disc.orbit-paused{animation-play-state:paused}
+@keyframes luminaOrbitSpin{from{transform:rotateX(52deg) rotateZ(-7deg)}to{transform:rotateX(52deg) rotateZ(353deg)}}
+.social-orbit-app{width:78px!important;height:78px!important;padding:5px!important;transform:translate(-50%,-50%) rotateZ(7deg) rotateX(-52deg)!important}
+.social-orbit-content{display:flex;flex-direction:column;align-items:center;gap:5px;animation:luminaOrbitCounter 54s linear infinite}
+.orbit-paused .social-orbit-content{animation-play-state:paused}
+@keyframes luminaOrbitCounter{from{transform:rotateZ(7deg) rotateX(-52deg)}to{transform:rotateZ(-353deg) rotateX(-52deg)}}
+.social-orbit-mark{width:30px!important;height:30px!important;object-fit:contain!important;padding:5px;border-radius:9px;background:var(--app-color)!important}
+.social-orbit-app[data-platform="Snapchat"] .social-orbit-mark{background:#ffeb00!important}
+.social-orbit-name{font-size:9px!important;font-weight:800!important}
+.social-orbit-core{width:126px!important;height:126px!important;border:1px solid #e5d9f4!important;box-shadow:0 18px 45px #563d7a22!important}
+.social-orbit-core img{width:55px!important;height:55px!important}
+.social-orbit-controls{background:#fff!important}
+.social-orbit-live{cursor:pointer!important}
+.women-photo-showcase{margin:30px 0 36px;padding:24px;border:1px solid #eee6f5;border-radius:24px;background:linear-gradient(135deg,#fff,#fbf7ff);box-shadow:0 12px 32px rgba(49,31,83,.055)}
+.women-photo-copy h2{font:800 clamp(23px,2.5vw,31px) Manrope,sans-serif;color:#34264f;margin:7px 0}
+.women-photo-copy p{color:#827791;margin:0 0 17px}
+.women-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.women-photo-grid figure{margin:0;overflow:hidden;border-radius:17px;background:#f2edf7;border:1px solid #eee5f2}
+.women-photo-grid img{width:100%;height:220px;display:block;object-fit:cover;object-position:center 25%;transition:transform .35s}
+.women-photo-grid figure:hover img{transform:scale(1.035)}
+.women-photo-grid figcaption{padding:12px 14px;color:#514269;font-size:12px;font-weight:750}
+.women-photo-credit{margin:12px 0 0;color:#9b91a8;font-size:10px}
+@media(max-width:850px){.social-orbit-stage{height:340px!important}.women-photo-grid img{height:190px}}
+@media(max-width:600px){.social-orbit-stage{height:275px!important}.social-orbit-app{width:64px!important;height:64px!important}.social-orbit-mark{width:25px!important;height:25px!important}.social-orbit-name{font-size:8px!important}.social-orbit-core{width:90px!important;height:90px!important}.social-orbit-core img{width:40px!important;height:40px!important}.women-photo-showcase{padding:16px}.women-photo-grid{grid-template-columns:1fr}.women-photo-grid img{height:280px}}
+@media(prefers-reduced-motion:reduce){.social-orbit-disc,.social-orbit-content{animation:none!important}}
 </style></body></html>
