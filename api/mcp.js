@@ -4,21 +4,25 @@ const SITE_URL = "https://lumina-360-aj0729502-3208.vercel.app/";
 const tools = [
   {
     name: "lumina360_overview",
+    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
     description: "Get verified public information about Lumina 360 and links to its web workspace. Does not access private user accounts or camera feeds.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
     name: "lumina360_live_status",
+    annotations: { readOnlyHint: true, openWorldHint: true, destructiveHint: false },
     description: "Check the public Lumina 360 website health endpoint and report service configuration booleans. Does not expose secrets or private account data.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
     name: "lumina360_diagnose",
+    annotations: { readOnlyHint: true, openWorldHint: true, destructiveHint: false },
     description: "Run safe read-only public smoke checks for the Lumina 360 website, workspace route, AI endpoint protection and configuration flags. Does not read private data, inspect secrets, or modify anything.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
     name: "lumina360_campaign_brief",
+    annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
     description: "Create a practical campaign brief template for a user's brand. This is a planning aid only; it does not publish content, connect accounts, or access private data.",
     inputSchema: {
       type: "object",
@@ -66,7 +70,7 @@ module.exports = async function handler(req, res) {
     return reply(res, id, {
       protocolVersion: "2025-03-26",
       capabilities: { tools: {} },
-      serverInfo: { name: "lumina-360", version: "1.0.0" },
+      serverInfo: { name: "lumina-360", version: "1.0.3" },
       instructions: "Lumina 360 public companion. Only public product information and non-sensitive campaign planning tools are available. Private accounts, camera feeds, credentials, publishing and billing are not exposed."
     });
   }
