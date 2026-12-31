@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Lumina 360 logo">
-<defs>
- <linearGradient id="bg" x1="18" y1="12" x2="143" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#24185f"/><stop offset=".55" stop-color="#6038d8"/><stop offset="1" stop-color="#ef6b9b"/></linearGradient>
- <linearGradient id="ring" x1="38" y1="34" x2="126" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4cf"/><stop offset=".52" stop-color="#f7d8ef"/><stop offset="1" stop-color="#a5f3e8"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
-</defs>
-<rect x="4" y="4" width="152" height="152" rx="42" fill="#100d2c"/>
-<rect x="9" y="9" width="142" height="142" rx="38" fill="url(#bg)"/>
-<circle cx="80" cy="75" r="48" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>
-<circle cx="80" cy="75" r="35" fill="none" stroke="url(#ring)" stroke-width="8" stroke-linecap="round" stroke-dasharray="174 48" transform="rotate(-52 80 75)"/>
-<path d="M80 32 89 61 118 70 89 79 80 108 71 79 42 70 71 61 80 32Z" fill="#fff8ed"/>
-<circle cx="80" cy="70" r="8" fill="#6840cf"/>
-<path d="M108 112c-8 10-18 15-30 15-10 0-19-3-26-9" fill="none" stroke="#a8fff0" stroke-width="5" stroke-linecap="round"/>
-<circle cx="119" cy="39" r="5" fill="#fff0b8"/>
-<circle cx="36" cy="112" r="4" fill="#b6fff3"/>
-<text x="80" y="143" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">LUMINA</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Lumina 360 logo"><defs><linearGradient id="bg" x1="18" y1="12" x2="143" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#24185f"/><stop offset=".55" stop-color="#6038d8"/><stop offset="1" stop-color="#ef6b9b"/></linearGradient><linearGradient id="ring" x1="38" y1="34" x2="126" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4cf"/><stop offset=".52" stop-color="#f7d8ef"/><stop offset="1" stop-color="#a5f3e8"/></linearGradient></defs><rect x="4" y="4" width="152" height="152" rx="42" fill="#100d2c"/><rect x="9" y="9" width="142" height="142" rx="38" fill="url(#bg)"/><circle cx="80" cy="75" r="48" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/><circle cx="80" cy="75" r="35" fill="none" stroke="url(#ring)" stroke-width="8" stroke-linecap="round" stroke-dasharray="174 48" transform="rotate(-52 80 75)"/><path d="M80 32 89 61 118 70 89 79 80 108 71 79 42 70 71 61 80 32Z" fill="#fff8ed"/><circle cx="80" cy="70" r="8" fill="#6840cf"/><path d="M108 112c-8 10-18 15-30 15-10 0-19-3-26-9" fill="none" stroke="#a8fff0" stroke-width="5" stroke-linecap="round"/><circle cx="119" cy="39" r="5" fill="#fff0b8"/><circle cx="36" cy="112" r="4" fill="#b6fff3"/><text x="80" y="143" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">LUMINA</text></svg>
