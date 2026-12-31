@@ -13,6 +13,11 @@ const tools = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
+    name: "lumina360_diagnose",
+    description: "Run safe read-only public smoke checks for the Lumina 360 website, workspace route, AI endpoint protection and configuration flags. Does not read private data, inspect secrets, or modify anything.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false }
+  },
+  {
     name: "lumina360_campaign_brief",
     description: "Create a practical campaign brief template for a user's brand. This is a planning aid only; it does not publish content, connect accounts, or access private data.",
     inputSchema: {
@@ -97,6 +102,54 @@ module.exports = async function handler(req, res) {
     } catch (error) {
       return reply(res, id, textResult("Could not reach Lumina 360 health endpoint: " + (error?.message || "network error") + ". This is not proof that the website is down; retry the check."));
     }
+  }
+  if (name === "lumina360_diagnose") {
+    const checks = [];
+    let health = null;
+    try {
+      const response = await fetch(SITE_URL + "api/health", { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(8000) });
+      health = response.ok ? await response.json() : null;
+      checks.push({ name: "public_health_endpoint", status: response.ok && health?.status === "ok" ? "pass" : "fail", httpStatus: response.status });
+    } catch (error) {
+      checks.push({ name: "public_health_endpoint", status: "unknown", detail: "Health endpoint could not be reached." });
+    }
+    try {
+      const response = await fetch(SITE_URL + "app/", { headers: { "Accept": "text/html" }, signal: AbortSignal.timeout(8000) });
+      const page = await response.text();
+      const hasAssistant = /AI Assistant|AI Command Agent|Meet your AI agent/i.test(page);
+      checks.push({ name: "workspace_page", status: response.ok && hasAssistant ? "pass" : "attention", httpStatus: response.status, assistantMarkupPresent: hasAssistant });
+    } catch (error) {
+      checks.push({ name: "workspace_page", status: "unknown", detail: "Workspace page could not be reached." });
+    }
+    try {
+      const response = await fetch(SITE_URL + "api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: "Lumina 360 unauthenticated security smoke test." }),
+        signal: AbortSignal.timeout(8000)
+      });
+      const body = await response.json().catch(() => ({}));
+      checks.push({ name: "ai_endpoint_auth_guard", status: response.status === 401 ? "pass" : "attention", httpStatus: response.status, detail: response.status === 401 ? "AI endpoint correctly requires a signed-in user." : (body.error || "Unexpected response from AI endpoint.") });
+    } catch (error) {
+      checks.push({ name: "ai_endpoint_auth_guard", status: "unknown", detail: "AI endpoint protection could not be verified." });
+    }
+    const config = {
+      aiConfigured: health?.aiConfigured === true,
+      accountSystemConfigured: health?.accountSystem === true,
+      integrations: health?.integrations || "unknown"
+    };
+    const allPassed = checks.every(x => x.status === "pass");
+    const result = {
+      overall: allPassed && config.aiConfigured && config.accountSystemConfigured ? "healthy_public_checks" : "attention_required",
+      checks,
+      configuration: config,
+      notTested: ["signed-in Gemini response", "signup and login", "password-reset email delivery", "camera consent and live sharing", "social OAuth and publishing", "private analytics", "Supabase RLS with real user sessions", "Vercel build and runtime logs"],
+      nextStep: "Use the owner-only operations workflow and authenticated tests for private flows. This public diagnostic never changes code, data, accounts or settings."
+    };
+    return reply(res, id, {
+      ...textResult("LUMINA 360 — READ-ONLY DIAGNOSTICS\\n" + JSON.stringify(result, null, 2)),
+      structuredContent: result
+    });
   }
   if (name === "lumina360_campaign_brief") {
     const brand = String(args.brand || "").trim();
