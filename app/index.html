@@ -126,6 +126,15 @@ function luminaApplySocialSelection(){
 }
 renderSocialOrbit();
 window.addEventListener('resize',renderSocialOrbit);
+
+// Publish named UI handlers for HTML event attributes.
+window.luminaUpdateSocialSelection=luminaUpdateSocialSelection;
+window.luminaToggleSocial=luminaToggleSocial;
+window.luminaSelectAllSocial=luminaSelectAllSocial;
+window.luminaClearSocial=luminaClearSocial;
+window.renderSocialOrbit=renderSocialOrbit;
+window.luminaToggleOrbitMotion=luminaToggleOrbitMotion;
+window.luminaApplySocialSelection=luminaApplySocialSelection;
 </script>
 <style>
 #workspaceNotice{margin:14px 30px 0;padding:12px 18px;background:#f2efff;border:1px solid #ded6ff;border-radius:14px;color:#4931a4;font-size:13px;font-weight:600}
@@ -192,6 +201,17 @@ async function cloudSignIn(){try{if(!cloudDb)return cloudMsg('Cloud SDK unavaila
 async function cloudSignOut(){if(!cloudDb)return;await cloudDb.auth.signOut();cloudMsg('Signed out. Local drafts remain on this browser.')}
 async function cloudPullDrafts(){if(!cloudDb)return;const {data:userData}=await cloudDb.auth.getUser();if(!userData.user)return;const {data,error}=await cloudDb.from('content_drafts').select('*').order('created_at',{ascending:false}).limit(200);if(error)return cloudMsg('Cloud read error: '+error.message);const remote=(data||[]).map(x=>({id:x.id,cloudId:x.id,topic:x.title,copy:x.body,destination:x.channel,scheduleAt:x.scheduled_at||'',status:x.status==='published'?'Published':x.status==='queued'?'Approved':'Draft',createdAt:x.created_at}));const local=JSON.parse(localStorage.getItem('acc_drafts')||'[]');const merged=[...remote,...local.filter(x=>!remote.some(y=>y.id===x.id))];localStorage.setItem('acc_drafts',JSON.stringify(merged));if(typeof render==='function')render();cloudMsg('Cloud connected · '+remote.length+' saved drafts loaded.')}
 async function cloudSaveDraft(d){if(!cloudDb)return;const {data}=await cloudDb.auth.getUser();if(!data.user){cloudMsg('Saved locally. Sign in to sync to cloud.');return}const row={owner_id:data.user.id,title:d.topic||'Untitled draft',body:d.copy||'',channel:(d.platforms&&d.platforms.length?d.platforms.join(', '):d.destination)||'social',status:'draft',scheduled_at:d.scheduleAt?new Date(d.scheduleAt).toISOString():null};let result;if(d.cloudId){result=await cloudDb.from('content_drafts').update(row).eq('id',d.cloudId).select('id').single()}else{result=await cloudDb.from('content_drafts').insert(row).select('id').single()}if(result.error){cloudMsg('Local save ok; cloud sync issue: '+result.error.message);return}d.cloudId=result.data.id;const all=drafts().map(x=>x.id===d.id?d:x);localStorage.setItem('acc_drafts',JSON.stringify(all));cloudMsg('Draft synced to your secure cloud workspace.')}
+
+// Publish named UI handlers for HTML event attributes.
+window.cloudMsg=cloudMsg;
+window.cloudSignUp=cloudSignUp;
+window.cloudResendConfirmation=cloudResendConfirmation;
+window.cloudSendPasswordReset=cloudSendPasswordReset;
+window.cloudUpdatePassword=cloudUpdatePassword;
+window.cloudSignIn=cloudSignIn;
+window.cloudSignOut=cloudSignOut;
+window.cloudPullDrafts=cloudPullDrafts;
+window.cloudSaveDraft=cloudSaveDraft;
 </script><header class="appbar"><a class="brand" href="#" onclick="show('overview');return false"><span class="brand-logo" aria-label="Lumina 360 logo"><img src="/assets/lumina360-mark.svg" alt="Lumina 360" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:13px"></span><span><b>Lumina 360</b><small>Create · Manage · Grow</small></span></a><nav class="topnav"><button class="nav-link active" data-nav="overview" onclick="show('overview')">⌂ <span>Dashboard</span></button><button class="nav-link" data-nav="drafts" onclick="show('drafts')">✎ <span>Content Studio</span></button><button class="nav-link" data-nav="calendar" onclick="show('calendar')">▦ <span>Calendar</span></button><button class="nav-link" data-nav="activity" onclick="show('activity')">▥ <span>Analytics</span></button><button class="nav-link" data-nav="channels" onclick="show('channels')">✣ <span>Integrations</span></button><button class="nav-link" data-nav="platform" onclick="show('platform')">✧ <span>Platform</span></button><button class="nav-link" data-nav="mirror" onclick="show('mirror')">◉ <span>AI Mirror</span></button><details class="more-nav"><summary>More ▾</summary><button onclick="show('projects')">Projects & Tasks</button><button onclick="show('clients')">Clients & Brands</button><button onclick="show('creative')">Creative Studio</button><button onclick="show('research')">Research Library</button><button onclick="show('automations')">Automation Planner</button></details></nav><div class="user-tools"><span class="status-pill" id="systemBadge">Checking…</span><span class="avatar-woman"></span><span class="user-label"><b>Lumina 360</b><small>Private workspace</small></span></div></header><main><div class="top" id="pageHeader"><div><div class="muted">LUMINA 360 / <span id="crumb">OVERVIEW</span></div><h1 id="title">Your creative workspace</h1></div></div>
 <section id="platform" hidden class="dashboard-home" style="max-width:1450px">
  <div class="cc-section-heading"><div><div class="cc-eyebrow">LUMINA 360 · PRODUCT ROADMAP</div><h2>One workspace for your next chapter</h2><p>Real feature availability, connection requirements and platform health — no simulated metrics.</p></div><span class="cc-live-note"><i></i>Live status is checked from services</span></div>
@@ -304,6 +324,45 @@ window.checkHealth=checkHealth;
 window.generateCreativePack=generateCreativePack;
 window.downloadCreativePack=downloadCreativePack;
 window.__luminaCoreReady=true;
+
+// Publish named UI handlers for HTML event attributes.
+window.readStore=readStore;
+window.writeStore=writeStore;
+window.loadChannelConnections=loadChannelConnections;
+window.loadQueueStatus=loadQueueStatus;
+window.cloudSaveWorkspace=cloudSaveWorkspace;
+window.cloudPullWorkspace=cloudPullWorkspace;
+window.addClient=addClient;
+window.addBrand=addBrand;
+window.logActivity=logActivity;
+window.addProject=addProject;
+window.addTask=addTask;
+window.toggleTask=toggleTask;
+window.addResearch=addResearch;
+window.addAutomation=addAutomation;
+window.runAutomation=runAutomation;
+window.runResearchReport=runResearchReport;
+window.loadWorkspaceAnalytics=loadWorkspaceAnalytics;
+window.downloadCreativePack=downloadCreativePack;
+window.generateCreativePack=generateCreativePack;
+window.removeItem=removeItem;
+window.renderExtras=renderExtras;
+window.exportWorkspace=exportWorkspace;
+window.importWorkspace=importWorkspace;
+window.show=show;
+window.drafts=drafts;
+window.render=render;
+window.esc=esc;
+window.saveDraft=saveDraft;
+window.exportDrafts=exportDrafts;
+window.importDrafts=importDrafts;
+window.readDraftImport=readDraftImport;
+window.approveDraft=approveDraft;
+window.deleteDraft=deleteDraft;
+window.runAgent=runAgent;
+window.generateContentDraft=generateContentDraft;
+window.luminaCheckPlatform=luminaCheckPlatform;
+window.checkHealth=checkHealth;
 </script>
 <style id="command-center-premium-refresh">
 :root{color-scheme:dark;--cc-bg:#07111f;--cc-panel:#0d1b2d;--cc-line:#203951;--cc-text:#eef6ff;--cc-muted:#8fa8c1}
@@ -402,6 +461,28 @@ window.mirrorStopRecording=mirrorStopRecording;
 window.mirrorAnalyzeUpload=mirrorAnalyzeUpload;
 window.mirrorOwnerStopViewing=mirrorOwnerStopViewing;
 window.__luminaMirrorReady=true;
+
+// Publish named UI handlers for HTML event attributes.
+window.mirrorWaitIce=mirrorWaitIce;
+window.mirrorSignal=mirrorSignal;
+window.mirrorStartOwnerStream=mirrorStartOwnerStream;
+window.mirrorOwnerInit=mirrorOwnerInit;
+window.mirrorOwnerRefresh=mirrorOwnerRefresh;
+window.mirrorOwnerHandleSignal=mirrorOwnerHandleSignal;
+window.mirrorOwnerView=mirrorOwnerView;
+window.mirrorOwnerStopViewing=mirrorOwnerStopViewing;
+window.mirrorEndOwnerStream=mirrorEndOwnerStream;
+window.mirrorSetStatus=mirrorSetStatus;
+window.mirrorGetUser=mirrorGetUser;
+window.mirrorConsent=mirrorConsent;
+window.mirrorStartCamera=mirrorStartCamera;
+window.mirrorStopCamera=mirrorStopCamera;
+window.mirrorStartRecording=mirrorStartRecording;
+window.mirrorStopRecording=mirrorStopRecording;
+window.mirrorRevokeConsent=mirrorRevokeConsent;
+window.mirrorSendImage=mirrorSendImage;
+window.mirrorAnalyzeSnapshot=mirrorAnalyzeSnapshot;
+window.mirrorAnalyzeUpload=mirrorAnalyzeUpload;
 </script>
 <style id="lumina360-brand-refresh">
 :root{--lumina-violet:#7655e8;--lumina-rose:#f17ca8;--lumina-ink:#241d45}
